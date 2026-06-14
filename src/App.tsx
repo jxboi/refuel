@@ -26,8 +26,8 @@ import {
   Users,
   WalletCards,
 } from 'lucide-react'
-import { useState } from 'react'
-import type { Dispatch, ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { CSSProperties, Dispatch, ReactNode } from 'react'
 import './App.css'
 import { STORAGE_KEY, initialState } from './data/sampleData'
 import { useLocalStorageReducer } from './hooks/useLocalStorageReducer'
@@ -63,6 +63,25 @@ const formatTime = (date: string) =>
     hour: 'numeric',
     minute: '2-digit',
   }).format(new Date(date))
+
+function useManagedTimeout() {
+  const timeoutRef = useRef<number | undefined>(undefined)
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        window.clearTimeout(timeoutRef.current)
+      }
+    }
+  }, [])
+
+  return (callback: () => void, delay: number) => {
+    if (timeoutRef.current) {
+      window.clearTimeout(timeoutRef.current)
+    }
+    timeoutRef.current = window.setTimeout(callback, delay)
+  }
+}
 
 function App() {
   const [state, dispatch] = useLocalStorageReducer(rewardsReducer, initialState, STORAGE_KEY)
@@ -483,12 +502,13 @@ function ScanView({
 }) {
   const [code, setCode] = useState('SPIRIT-2026')
   const [scanState, setScanState] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
+  const schedule = useManagedTimeout()
   const cafe = state.cafes[0]
   const validCodes = ['SPIRIT-2026', 'FUEL-8842', 'ALEX-QR']
 
   const runScan = (nextCode = code) => {
     setScanState('loading')
-    window.setTimeout(() => {
+    schedule(() => {
       if (!validCodes.includes(nextCode.trim().toUpperCase())) {
         setScanState('error')
         return
@@ -537,7 +557,7 @@ function ScanView({
           }}
           autoCapitalize="characters"
         />
-        <button type="button" className="icon-button filled" onClick={() => runScan()}>
+        <button type="button" className="icon-button filled" aria-label="Submit counter code" onClick={() => runScan()}>
           <ScanLine size={20} />
         </button>
       </div>
@@ -644,10 +664,11 @@ function HistoryView({ history }: { history: Activity[] }) {
 
 function CafesView({ cafes }: { cafes: Cafe[] }) {
   const [loading, setLoading] = useState(false)
+  const schedule = useManagedTimeout()
 
   const locate = () => {
     setLoading(true)
-    window.setTimeout(() => setLoading(false), 900)
+    schedule(() => setLoading(false), 900)
   }
 
   return (
@@ -767,12 +788,13 @@ function StaffView({ state, dispatch }: { state: AppState; dispatch: AppDispatch
   const [memberCode, setMemberCode] = useState(state.user.memberCode)
   const [rewardCode, setRewardCode] = useState(selectAvailableRewards(state)[0]?.code ?? 'FUEL-04-0426')
   const [staffState, setStaffState] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
+  const schedule = useManagedTimeout()
   const staffCafe = state.cafes[0]
   const availableReward = state.rewards.find((reward) => reward.code === rewardCode && reward.status === 'available')
 
   const issueStamp = () => {
     setStaffState('loading')
-    window.setTimeout(() => {
+    schedule(() => {
       if (memberCode.trim().toUpperCase() !== state.user.memberCode) {
         setStaffState('error')
         return
@@ -1117,7 +1139,7 @@ function ActivityRow({ item }: { item: Activity }) {
 
 function CafeCard({ cafe }: { cafe: Cafe }) {
   return (
-    <article className="cafe-card" style={{ '--cafe-accent': cafe.accent } as React.CSSProperties}>
+    <article className="cafe-card" style={{ '--cafe-accent': cafe.accent } as CSSProperties}>
       <div className="cafe-pin">
         <MapPin size={20} />
       </div>
