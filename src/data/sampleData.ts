@@ -1,0 +1,250 @@
+import type {
+  Activity,
+  AppState,
+  Cafe,
+  NotificationItem,
+  Reward,
+  Stamp,
+  UserProfile,
+} from '../types'
+
+export const STORAGE_KEY = 'spirit-fuel-rewards-state-v1'
+
+const user: UserProfile = {
+  id: 'user_alex_morgan',
+  name: 'Alex Morgan',
+  email: 'alex@spiritcoffee.sg',
+  tier: 'Gold Pour',
+  memberSince: '2026-04-14T09:00:00+08:00',
+  memberCode: 'SPIRIT-ALEX-0426',
+  birthday: '2026-07-18T00:00:00+08:00',
+  avatarUrl:
+    'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=240&q=80',
+  referrals: 3,
+  streakDays: 6,
+}
+
+export const cafes: Cafe[] = [
+  {
+    id: 'cafe_tanjong',
+    name: 'Spirit Tanjong Pagar',
+    neighborhood: 'Tanjong Pagar',
+    distanceKm: 0.3,
+    openUntil: '8:30 PM',
+    waitMinutes: 4,
+    bonus: '2x stamps before 10 AM',
+    signatureDrink: 'Velvet Flat White',
+    accent: '#d8ad62',
+  },
+  {
+    id: 'cafe_ann_siang',
+    name: 'Ann Siang Roastery',
+    neighborhood: 'Ann Siang Hill',
+    distanceKm: 0.8,
+    openUntil: '9:00 PM',
+    waitMinutes: 7,
+    bonus: 'Passport blend tasting',
+    signatureDrink: 'Molasses Cold Brew',
+    accent: '#ede2c9',
+  },
+  {
+    id: 'cafe_orchard',
+    name: 'Orchard Fuel Bar',
+    neighborhood: 'Orchard',
+    distanceKm: 2.4,
+    openUntil: '10:00 PM',
+    waitMinutes: 5,
+    bonus: 'Birthday reward pickup',
+    signatureDrink: 'Golden Cream Latte',
+    accent: '#b88a41',
+  },
+  {
+    id: 'cafe_mbs',
+    name: 'Marina Passport Kiosk',
+    neighborhood: 'Marina Bay',
+    distanceKm: 3.1,
+    openUntil: '11:00 PM',
+    waitMinutes: 3,
+    bonus: 'Weekend bonus stamp',
+    signatureDrink: 'Sea Salt Espresso',
+    accent: '#c09f68',
+  },
+]
+
+const stamps: Stamp[] = [
+  {
+    id: 'stamp_001',
+    cafeId: 'cafe_tanjong',
+    cafeName: 'Spirit Tanjong Pagar',
+    drink: 'Velvet Flat White',
+    earnedAt: '2026-06-08T08:42:00+08:00',
+    source: 'qr-scan',
+  },
+  {
+    id: 'stamp_002',
+    cafeId: 'cafe_ann_siang',
+    cafeName: 'Ann Siang Roastery',
+    drink: 'Molasses Cold Brew',
+    earnedAt: '2026-06-09T13:08:00+08:00',
+    source: 'qr-scan',
+  },
+  {
+    id: 'stamp_003',
+    cafeId: 'cafe_tanjong',
+    cafeName: 'Spirit Tanjong Pagar',
+    drink: 'Velvet Flat White',
+    earnedAt: '2026-06-10T08:51:00+08:00',
+    source: 'staff-issued',
+  },
+  {
+    id: 'stamp_004',
+    cafeId: 'cafe_orchard',
+    cafeName: 'Orchard Fuel Bar',
+    drink: 'Golden Cream Latte',
+    earnedAt: '2026-06-11T16:28:00+08:00',
+    source: 'qr-scan',
+  },
+  {
+    id: 'stamp_005',
+    cafeId: 'cafe_tanjong',
+    cafeName: 'Spirit Tanjong Pagar',
+    drink: 'Velvet Flat White',
+    earnedAt: '2026-06-13T08:47:00+08:00',
+    source: 'bonus',
+    bonus: true,
+  },
+  {
+    id: 'stamp_006',
+    cafeId: 'cafe_mbs',
+    cafeName: 'Marina Passport Kiosk',
+    drink: 'Sea Salt Espresso',
+    earnedAt: '2026-06-14T09:12:00+08:00',
+    source: 'qr-scan',
+  },
+]
+
+const rewards: Reward[] = [
+  {
+    id: 'reward_birthday_2026',
+    type: 'birthday',
+    title: 'Birthday pour',
+    description: 'A free signature drink during your birthday week.',
+    status: 'available',
+    availableFrom: '2026-07-15T00:00:00+08:00',
+    expiresAt: '2026-07-22T23:59:00+08:00',
+    code: 'BIRTHDAY-ALEX',
+    cafeScope: 'All Spirit cafes',
+  },
+  {
+    id: 'reward_referral_locked',
+    type: 'referral',
+    title: 'Referral top-up',
+    description: 'Invite one more friend to unlock a bonus stamp.',
+    status: 'locked',
+    availableFrom: '2026-06-14T09:00:00+08:00',
+    expiresAt: '2026-08-31T23:59:00+08:00',
+    code: 'REFER-ONE',
+    cafeScope: 'All Spirit cafes',
+  },
+]
+
+const history: Activity[] = [
+  {
+    id: 'activity_001',
+    type: 'stamp',
+    title: 'Stamp earned',
+    detail: 'Velvet Flat White',
+    cafeName: 'Spirit Tanjong Pagar',
+    happenedAt: '2026-06-14T09:12:00+08:00',
+    amount: '$6.80',
+  },
+  {
+    id: 'activity_002',
+    type: 'bonus-stamp',
+    title: 'Bonus fuel added',
+    detail: 'Morning streak bonus',
+    cafeName: 'Spirit Tanjong Pagar',
+    happenedAt: '2026-06-13T08:47:00+08:00',
+  },
+  {
+    id: 'activity_003',
+    type: 'stamp',
+    title: 'Stamp earned',
+    detail: 'Golden Cream Latte',
+    cafeName: 'Orchard Fuel Bar',
+    happenedAt: '2026-06-11T16:28:00+08:00',
+    amount: '$7.20',
+  },
+  {
+    id: 'activity_004',
+    type: 'reward-redeemed',
+    title: 'Reward redeemed',
+    detail: 'Free coffee reward',
+    cafeName: 'Ann Siang Roastery',
+    happenedAt: '2026-06-02T12:19:00+08:00',
+  },
+  {
+    id: 'activity_005',
+    type: 'referral',
+    title: 'Friend joined',
+    detail: 'Maya used your invite and fueled your streak.',
+    happenedAt: '2026-05-29T20:30:00+08:00',
+  },
+]
+
+const notifications: NotificationItem[] = [
+  {
+    id: 'notification_close',
+    title: '2 stamps from a free coffee',
+    detail: 'Scan at the counter after your next pour to keep the streak alive.',
+    createdAt: '2026-06-14T09:20:00+08:00',
+    read: false,
+    tone: 'gold',
+  },
+  {
+    id: 'notification_bonus',
+    title: 'Morning fuel multiplier',
+    detail: 'Earn a bonus stamp at Tanjong Pagar before 10 AM this week.',
+    createdAt: '2026-06-13T07:00:00+08:00',
+    read: false,
+    tone: 'cream',
+  },
+  {
+    id: 'notification_birthday',
+    title: 'Birthday reward queued',
+    detail: 'Your birthday pour unlocks on 15 Jul 2026.',
+    createdAt: '2026-06-10T10:00:00+08:00',
+    read: true,
+    tone: 'gold',
+  },
+]
+
+export const initialState: AppState = {
+  hasOnboarded: false,
+  user,
+  card: {
+    id: 'card_cycle_004',
+    cycle: 4,
+    goal: 8,
+    startedAt: '2026-06-08T08:42:00+08:00',
+    redeemBy: '2026-07-08T23:59:00+08:00',
+    stamps,
+  },
+  rewards,
+  cafes,
+  history,
+  notifications,
+  preferences: {
+    reminders: true,
+    bonusDrops: true,
+    birthdayRewards: true,
+    cafeAlerts: false,
+  },
+  staffStats: {
+    stampsIssuedToday: 128,
+    redemptionsToday: 19,
+    activeMembers: 2846,
+    conversionRate: 71,
+    bonusStampsIssued: 34,
+  },
+}
