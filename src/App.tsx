@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import {
   Bell,
   CalendarDays,
@@ -92,28 +92,25 @@ function App() {
         />
 
         <main className="phone-content">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={`${mode}-${view}`}
-              initial={{ opacity: 0, y: 18, filter: 'blur(8px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, y: -12, filter: 'blur(8px)' }}
-              transition={{ duration: 0.28, ease: 'easeOut' }}
-            >
-              {mode === 'staff' ? (
-                <StaffView state={state} dispatch={dispatch} />
-              ) : (
-                <CustomerView
-                  view={view}
-                  state={state}
-                  dispatch={dispatch}
-                  activeRewards={activeRewards}
-                  onNavigate={setView}
-                  onStaffMode={() => setMode('staff')}
-                />
-              )}
-            </motion.div>
-          </AnimatePresence>
+          <motion.div
+            key={`${mode}-${view}`}
+            initial={{ opacity: 0, y: 18, filter: 'blur(8px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            transition={{ duration: 0.28, ease: 'easeOut' }}
+          >
+            {mode === 'staff' ? (
+              <StaffView state={state} dispatch={dispatch} />
+            ) : (
+              <CustomerView
+                view={view}
+                state={state}
+                dispatch={dispatch}
+                activeRewards={activeRewards}
+                onNavigate={setView}
+                onStaffMode={() => setMode('staff')}
+              />
+            )}
+          </motion.div>
         </main>
 
         {mode === 'customer' ? (
@@ -122,7 +119,14 @@ function App() {
           <StaffDock onExit={() => setMode('customer')} />
         )}
       </section>
-      <EventLayer state={state} dispatch={dispatch} />
+      <EventLayer
+        state={state}
+        dispatch={dispatch}
+        onNavigate={(nextView) => {
+          setMode('customer')
+          setView(nextView)
+        }}
+      />
     </div>
   )
 }
@@ -947,20 +951,26 @@ function RewardCard({ reward, onRedeem }: { reward: Reward; onRedeem: () => void
   )
 }
 
-function EventLayer({ state, dispatch }: { state: AppState; dispatch: AppDispatch }) {
+function EventLayer({
+  state,
+  dispatch,
+  onNavigate,
+}: {
+  state: AppState
+  dispatch: AppDispatch
+  onNavigate: (view: AppView) => void
+}) {
   const reward = state.lastEvent?.rewardId
     ? state.rewards.find((item) => item.id === state.lastEvent?.rewardId)
     : undefined
 
-  return (
-    <AnimatePresence>
-      {state.lastEvent?.kind === 'reward-unlocked' && reward ? (
-        <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+  if (state.lastEvent?.kind === 'reward-unlocked' && reward) {
+    return (
+      <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
           <motion.section
             className="reward-reveal"
             initial={{ y: 40, scale: 0.92, opacity: 0 }}
             animate={{ y: 0, scale: 1, opacity: 1 }}
-            exit={{ y: 24, scale: 0.96, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 190, damping: 18 }}
           >
             <div className="reveal-burst" aria-hidden="true">
@@ -972,18 +982,27 @@ function EventLayer({ state, dispatch }: { state: AppState; dispatch: AppDispatc
             <span className="eyebrow">Full tank</span>
             <h2>Free coffee unlocked</h2>
             <p>{reward.description}</p>
-            <button type="button" className="primary-button full-width" onClick={() => dispatch({ type: 'DISMISS_EVENT' })}>
+            <button
+              type="button"
+              className="primary-button full-width"
+              onClick={() => {
+                dispatch({ type: 'DISMISS_EVENT' })
+                onNavigate('rewards')
+              }}
+            >
               View in rewards
             </button>
           </motion.section>
-        </motion.div>
-      ) : null}
-      {state.lastEvent && state.lastEvent.kind !== 'reward-unlocked' ? (
+      </motion.div>
+    )
+  }
+
+  if (state.lastEvent) {
+    return (
         <motion.aside
           className={`toast ${state.lastEvent.kind}`}
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 24 }}
         >
           <strong>{state.lastEvent.title}</strong>
           <p>{state.lastEvent.detail}</p>
@@ -991,9 +1010,10 @@ function EventLayer({ state, dispatch }: { state: AppState; dispatch: AppDispatc
             Dismiss
           </button>
         </motion.aside>
-      ) : null}
-    </AnimatePresence>
-  )
+    )
+  }
+
+  return null
 }
 
 function ScreenTitle({ eyebrow, title, detail }: { eyebrow: string; title: string; detail: string }) {
